@@ -1,0 +1,268 @@
+<div class="card">
+  <p-toast />
+
+  <p-toolbar class="mb-6">
+    <ng-template #start>
+      <p-button label="Nuevo" icon="pi pi-plus" class="mr-2" routerLink="/solicitudes/retail/nuevo" />
+      <p-button severity="danger" label="Eliminar" icon="pi pi-trash" outlined (onClick)="deleteSelectedPedidos()"
+        [disabled]="selectedPedidos().length === 0" />
+    </ng-template>
+    <ng-template #end>
+      <p-button label="Exportar" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />
+    </ng-template>
+  </p-toolbar>
+
+  <p-table #dt
+    [value]="pedidos()"
+    [rows]="currentLimit()"
+    [paginator]="true"
+    [lazy]="true"
+    (onLazyLoad)="loadPedidos($event)"
+    [totalRecords]="totalRecords()"
+    [loading]="loading()"
+    [globalFilterFields]="['pedido', 'nombreCliente', 'estado']"
+    [(selection)]="selectedPedidos"
+    [rowHover]="true"
+    dataKey="pedido" class="p-datatable-sm"
+    class="p-datatable-sm custom-paginator responsive-table shadow-sm rounded-xl overflow-hidden"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} pedidos"
+    [showCurrentPageReport]="true">
+    >
+
+    <ng-template #caption>
+    <div class="flex flex-col xs:flex-row xs:items-center xs:justify-end gap-3 p-2">
+
+      <p-iconfield class="w-full md:w-[320px] shrink-0 relative">
+        <p-inputicon class="pi pi-search text-slate-400" />
+        <input pInputText type="text" (input)="onGlobalSearch($event)" placeholder="Pedido, cliente, fecha..."
+          class="p-inputtext-sm w-full font-medium" />
+      </p-iconfield>
+
+      <div class="flex items-center gap-2 w-full xs:w-auto">
+        <p-datepicker selectionMode="range" placeholder="Fechas" [readonlyInput]="true" [ngModel]="currentFechas()"
+          (ngModelChange)="currentFechas.set($event); onFiltrosAvanzadosChange()" size="small" styleClass="w-full sm:w-56" />
+
+          <p-multiselect
+          [options]="estadosDisponibles()"
+          [ngModel]="currentEstados()"
+          (ngModelChange)="currentEstados.set($event); onFiltrosAvanzadosChange()"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Estados"
+          size="small"
+          styleClass="w-full sm:w-52"
+          [maxSelectedLabels]="1"
+          selectedItemsLabel="{0} estados"
+          [showClear]="true"
+          (onClear)="currentEstados.set([]); onFiltrosAvanzadosChange()">
+          <ng-template let-estado pTemplate="item">
+              <div class="flex items-center justify-between w-full">
+                  <span class="text-xs font-medium text-slate-700">{{ estado.label }}</span>
+                  <span class="ml-2 bg-slate-100 text-slate-500 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-slate-200">
+                    {{ estado.count }}
+                  </span>
+              </div>
+          </ng-template>
+        </p-multiselect>
+
+        @if (hasFiltrosActivos()) {
+        <p-button icon="pi pi-filter-slash" [text]="true" severity="secondary" size="small" pTooltip="Limpiar filtros"
+          tooltipPosition="top" (onClick)="limpiarFiltros()" />
+        }
+      </div>
+    </div>
+  </ng-template>
+
+    <ng-template #header>
+      <tr class="hidden md:table-row">
+        <th class="w-[3%] py-3">
+          <p-tableHeaderCheckbox />
+        </th>
+        <th pSortableColumn="pedido" class="w-[10%] py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap">
+          <div class="flex items-center gap-1">Pedido <p-sortIcon field="pedido" /></div>
+        </th>
+        <th pSortableColumn="fecha" class="w-[12%] py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap">
+          <div class="flex items-center gap-1">Fecha <p-sortIcon field="fecha" /></div>
+        </th>
+        <th pSortableColumn="nombreCliente" class="w-[22%] py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <div class="flex items-center gap-1">Cliente <p-sortIcon field="nombreCliente" /></div>
+        </th>
+        <th class="w-[18%] py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">N° Órdenes</th>
+        <th class="w-[12%] py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Bodegas</th>
+        <th pSortableColumn="pesoTotal" class="w-[9%] py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right whitespace-nowrap">
+          <div class="flex items-center justify-end gap-1">Peso Total <p-sortIcon field="pesoTotal" /></div>
+        </th>
+        <th pSortableColumn="estado" class="w-[10%] py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+          <div class="flex items-center justify-center gap-1">Estado <p-sortIcon field="estado" /></div>
+        </th>
+        <th class="w-[4%] py-3 text-center"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-pedido>
+
+      <tr class="hidden md:table-row hover:bg-slate-50/80 transition-colors border-b border-slate-100">
+        <td class="py-2"><p-tableCheckbox [value]="pedido" /></td>
+        <td class="py-2"><span class="font-extrabold text-cyan-500 text-[12px] block leading-none mb-1">#{{ pedido.pedido }}</span></td>
+        <td class="py-2">
+          <div class="flex flex-col">
+            <span class="text-[12px] font-semibold text-slate-700 leading-none mb-1">{{ pedido.fecha | date:'dd MMM, yyyy' }}</span>
+            <span class="text-[10px] font-medium text-slate-400">{{ pedido.fecha | date:'HH:mm' }}</span>
+          </div>
+        </td>
+        <td class="py-2">
+          <div class="flex items-center gap-2">
+            <p-avatar [label]="pedido.nombreCliente.substring(0,1)" shape="circle" class="bg-slate-100 text-slate-600 font-bold text-[11px] w-6 h-6 flex items-center justify-center shrink-0" />
+            <span class="text-[12px] font-bold text-slate-700 truncate max-w-30 xl:max-w-45 2xl:max-w-70" [title]="pedido.nombreCliente">{{ pedido.nombreCliente }}</span>
+          </div>
+        </td>
+        <td class="py-2">
+          <div class="flex flex-wrap gap-1">
+            @for (numeroOrden of pedido.numeroOrdenes; track numeroOrden) { <app-ui-chip [label]="numeroOrden" theme="blue" /> } @empty { <span class="text-[10px] text-slate-400 font-medium">N/A</span> }
+          </div>
+        </td>
+        <td class="py-2">
+          <div class="flex flex-wrap gap-1">
+            @for (bodega of pedido.bodegas; track bodega) { <app-ui-chip [label]="bodega" theme="gray" /> } @empty { <span class="text-[10px] text-slate-400 font-medium">N/A</span> }
+          </div>
+        </td>
+        <td class="py-2 text-right">
+          <span class="text-[12px] font-bold text-slate-700">{{ pedido.pesoTotal | number:'1.2-2' }} <span class="text-[9px] font-medium text-slate-400 ml-0.5">kg</span></span>
+        </td>
+        <td class="py-2 text-center">
+          <div class="inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-md border shadow-sm bg-white" [ngClass]="obtenerEstiloEstado(pedido.estado)">
+            <div class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></div><span class="text-[9px] font-extrabold uppercase tracking-widest mt-px leading-none">{{ pedido.estado }}</span>
+          </div>
+        </td>
+        <td class="py-2 text-center">
+          <p-button icon="pi pi-ellipsis-v" [rounded]="true" [text]="true" severity="secondary" styleClass="w-7 h-7 hover:bg-slate-100 !text-slate-400 hover:!text-slate-700 transition-colors" (onClick)="abrirMenu($event, menuAcciones, pedido)" />
+        </td>
+      </tr>
+
+      <tr class="md:hidden block bg-white border-b border-slate-200">
+        <td class="block w-full p-4">
+          <div class="flex flex-col gap-4">
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <p-tableCheckbox [value]="pedido" />
+                <span class="font-extrabold text-cyan-600 text-sm">#{{ pedido.pedido }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-md border shadow-sm bg-white" [ngClass]="obtenerEstiloEstado(pedido.estado)">
+                  <div class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></div>
+                  <span class="text-[9px] font-extrabold uppercase tracking-widest mt-px leading-none">{{ pedido.estado }}</span>
+                </div>
+                <p-button icon="pi pi-ellipsis-v" [rounded]="true" [text]="true" severity="secondary" styleClass="w-8 h-8 !text-slate-400" (onClick)="abrirMenu($event, menuAcciones, pedido)" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
+              <p-avatar [label]="pedido.nombreCliente.substring(0,1)" shape="circle" class="bg-slate-200 text-slate-600 font-bold text-xs w-9 h-9 flex items-center justify-center shrink-0" />
+              <div class="flex flex-col overflow-hidden">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">Cliente</span>
+                <span class="text-xs font-bold text-slate-800 truncate">{{ pedido.nombreCliente }}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 px-1">
+              <div class="flex flex-col">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Fecha y Hora</span>
+                <span class="text-xs font-semibold text-slate-700">{{ pedido.fecha | date:'dd MMM, yyyy' }} <span class="text-slate-400 ml-1">{{ pedido.fecha | date:'HH:mm' }}</span></span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Peso Total</span>
+                <span class="text-xs font-bold text-slate-800">{{ pedido.pesoTotal | number:'1.2-2' }} <span class="text-[10px] font-medium text-slate-400">kg</span></span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5 pt-3 border-t border-slate-100">
+              <div class="flex flex-col gap-1.5">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Nº Órdenes</span>
+                <div class="flex flex-wrap gap-1.5">
+                  @for (numeroOrden of pedido.numeroOrdenes; track numeroOrden) { <app-ui-chip [label]="numeroOrden" theme="blue" /> } @empty { <span class="text-[10px] text-slate-400 font-medium">N/A</span> }
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Bodegas</span>
+                <div class="flex flex-wrap gap-1.5">
+                  @for (bodega of pedido.bodegas; track bodega) { <app-ui-chip [label]="bodega" theme="gray" /> } @empty { <span class="text-[10px] text-slate-400 font-medium">N/A</span> }
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+
+
+    <ng-template pTemplate="loadingbody">
+      @for (i of [1,2,3,4,5,6,7]; track i) {
+      <tr class="hidden md:table-row">
+        <td><p-skeleton width="2rem" /></td>
+        <td><p-skeleton width="4rem" height="1.5rem" /></td>
+        <td><p-skeleton width="8rem" /></td>
+        <td><p-skeleton width="12rem" /></td>
+        <td>
+          <div class="flex gap-1"><p-skeleton width="3rem" height="1.5rem" /><p-skeleton width="3rem" height="1.5rem" />
+          </div>
+        </td>
+        <td>
+          <div class="flex gap-1"><p-skeleton width="4rem" height="1.2rem" /></div>
+        </td>
+        <td><p-skeleton width="5rem" /></td>
+        <td><p-skeleton width="6rem" height="1.5rem" borderRadius="1rem" /></td>
+        <td class="text-center"><p-skeleton shape="circle" size="2rem" class="mx-auto" /></td>
+      </tr>
+
+      <tr class="md:hidden block bg-white border-b border-slate-100">
+          <td class="block w-full p-4">
+            <div class="flex flex-col gap-4">
+              <div class="flex justify-between items-center"><p-skeleton width="6rem" height="1.5rem" /><p-skeleton width="5rem" height="1.5rem" borderRadius="1rem" /></div>
+              <p-skeleton width="100%" height="3rem" borderRadius="0.5rem" />
+              <div class="grid grid-cols-2 gap-4"><p-skeleton width="100%" height="2rem" /><p-skeleton width="100%" height="2rem" /></div>
+            </div>
+          </td>
+        </tr>
+      }
+    </ng-template>
+
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="text-center py-16 px-4 bg-white">
+          <div class="flex flex-col items-center opacity-60">
+            <i class="pi pi-search text-5xl mb-4 text-slate-300"></i>
+            <p class="font-bold text-lg text-slate-600 m-0">No se encontraron pedidos</p>
+            <p class="text-sm text-slate-500 mt-1">Prueba cambiando los filtros o el rango de fechas para ver más
+              resultados.</p>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+
+  <p-menu #menuAcciones [popup]="true" [model]="opcionesMenu()" appendTo="body" class="text-sm">
+    <ng-template #item let-item>
+      <a pRipple class="flex items-center px-4 py-2.5 cursor-pointer transition-colors duration-200"
+        [class]="item.linkClass || 'hover:bg-slate-50 text-slate-700'" [class.opacity-50]="item.disabled"
+        [class.pointer-events-none]="item.disabled" (click)="item.command ? item.command() : null">
+
+        <span [class]="item.icon" class="text-lg"></span>
+
+        <span class="ms-3 font-medium text-[13px]">{{ item.label }}</span>
+
+        @if (item.shortcut) {
+        <span
+          class="ms-auto border border-slate-200 rounded bg-slate-50 text-slate-500 text-[10px] px-1.5 py-0.5 font-bold">
+          {{ item.shortcut }}
+        </span>
+        }
+      </a>
+    </ng-template>
+  </p-menu>
+
+</div>

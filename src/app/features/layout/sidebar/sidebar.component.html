@@ -1,0 +1,67 @@
+<div class="flex flex-col h-full bg-white shadow-xl border-r border-slate-200 transition-all duration-300 ease-in-out overflow-hidden"
+     [ngClass]="isHovered() ? 'w-72' : 'w-72 md:w-20'"
+     (mouseenter)="isHovered.set(true)"
+     (mouseleave)="isHovered.set(false)">
+
+    <div class="h-18 flex items-center border-b border-slate-100 shrink-0 px-6 cursor-pointer"
+         [ngClass]="isHovered() ? 'justify-start' : 'justify-start md:justify-center'">
+        <i class="pi pi-box text-blue-600 text-2xl transition-all"
+           [ngClass]="isHovered() ? 'mr-3' : 'mr-3 md:mr-0'"></i>
+
+        <span class="text-xl font-black text-slate-800 tracking-tight whitespace-nowrap"
+              [ngClass]="isHovered() ? 'block' : 'block md:hidden'">Hub Logístico</span>
+    </div>
+
+    <div class="flex-1 overflow-y-auto overflow-x-hidden py-6"
+         [ngClass]="isHovered() ? 'px-4' : 'px-4 md:px-2'">
+
+        <ul class="flex flex-col gap-6 m-0 p-0 list-none">
+            @for (group of layoutService.menuData(); track group.label) {
+                <li>
+                    <div class="text-xs font-bold text-slate-400 mb-2 px-3 tracking-widest uppercase whitespace-nowrap"
+                         [ngClass]="isHovered() ? 'block' : 'block md:hidden'">
+                        {{ group.label }}
+                    </div>
+
+                    <div class="h-4" [ngClass]="isHovered() ? 'hidden' : 'hidden md:block'"></div>
+
+                    <ul class="flex flex-col gap-2 m-0 p-0 list-none">
+                        @for (item of group.items; track item.label) {
+                            <li [title]="!isHovered() ? item.label : ''">
+
+                                <a [routerLink]="item.routerLink"
+                                   routerLinkActive="bg-blue-50 text-blue-700 font-bold"
+                                   class="flex items-center rounded-xl text-slate-500 hover:bg-slate-50 hover:text-blue-600 transition-colors cursor-pointer select-none"
+                                   [ngClass]="isHovered() ? 'px-3 py-2.5 justify-start' : 'px-3 py-2.5 justify-start md:p-3 md:justify-center'">
+
+                                    <i [class]="item.icon + ' text-xl'"></i>
+
+                                    <span class="text-sm ml-3 whitespace-nowrap"
+                                          [ngClass]="isHovered() ? 'block' : 'block md:hidden'">{{ item.label }}</span>
+
+                                </a>
+
+                            </li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <div class="mt-auto border-t border-slate-100 shrink-0 py-4 transition-all"
+         [ngClass]="isHovered() ? 'px-4' : 'px-4 md:px-2'">
+
+        <a (click)="logout()"
+           class="flex items-center rounded-xl text-slate-500 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer select-none"
+           [ngClass]="isHovered() ? 'px-3 py-2.5 justify-start' : 'px-3 py-2.5 justify-start md:p-3 md:justify-center'">
+
+            <i class="pi pi-sign-out text-xl"></i>
+
+            <span class="text-sm ml-3 whitespace-nowrap font-medium"
+                  [ngClass]="isHovered() ? 'block' : 'block md:hidden'">Cerrar Sesión</span>
+        </a>
+    </div>
+
+
+</div>

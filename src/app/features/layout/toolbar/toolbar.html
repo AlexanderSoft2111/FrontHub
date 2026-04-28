@@ -1,0 +1,38 @@
+<div class="w-full h-full flex items-center justify-between">
+
+  <div class="flex items-center">
+    <button class="md:hidden w-10 h-10 rounded-full text-slate-500 hover:bg-slate-200 flex items-center justify-center transition-colors focus:outline-none mr-2"
+            (click)="layoutService.toggleSidebar()">
+      <i class="pi pi-bars text-xl"></i>
+    </button>
+  </div>
+
+  <div class="flex items-center gap-2 md:gap-4">
+
+    <!--     <div>
+        <h1 class="text-3xl font-black text-slate-800 tracking-tight m-0">Última Milla</h1>
+        <p class="text-slate-500 m-0 mt-1">Gestión y coordinación de entregas al cliente final.</p>
+    </div> -->
+
+<!--     <p-iconfield iconPosition="left" class="hidden md:block">
+      <p-inputicon styleClass="pi pi-search text-slate-400" />
+      <input type="text" pInputText placeholder="Search"
+        class="w-64 bg-slate-200/50! hover:bg-slate-200 rounded-full! border-transparent! focus:bg-white! focus:ring-2! focus:ring-blue-200! transition-all text-sm px-10 py-2 shadow-sm" />
+    </p-iconfield> -->
+
+    <div class="cursor-pointer hover:ring-2 hover:ring-blue-200 rounded-full transition-all flex items-center justify-center" (click)="userMenu.toggle($event)">
+      <p-avatar icon="pi pi-user" shape="circle" styleClass="bg-slate-200 text-slate-600 w-9 h-9" />
+    </div>
+    <p-menu #userMenu [model]="menuItems" [popup]="true" appendTo="body" styleClass="w-48 mt-1" />
+<!--
+    <button class="hidden sm:flex w-9 h-9 rounded-full bg-cyan-600 text-white items-center justify-center hover:bg-cyan-700 transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-cyan-300">
+      <i class="pi pi-cog text-sm"></i>
+    </button>
+
+    <button class="hidden sm:flex w-9 h-9 rounded-full text-slate-500 items-center justify-center hover:bg-slate-200 transition-colors focus:outline-none">
+      <i class="pi pi-arrow-left text-sm"></i>
+    </button> -->
+
+  </div>
+
+</div>

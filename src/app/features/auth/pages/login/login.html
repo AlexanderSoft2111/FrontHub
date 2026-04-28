@@ -1,0 +1,38 @@
+<div class="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+
+  <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
+    <div class="inline-flex items-center justify-center h-16 w-16 rounded-xl bg-blue-600 shadow-lg mb-4">
+      <i class="pi pi-box text-white text-3xl"></i>
+    </div>
+    <h2 class="mt-2 text-3xl font-black text-slate-900 tracking-tight">Hub Logístico</h2>
+    <p class="mt-2 text-sm text-slate-600">
+      Acceso exclusivo para personal autorizado
+    </p>
+  </div>
+
+  <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+    <div class="bg-white py-10 px-4 shadow-xl sm:rounded-2xl sm:px-10 border border-slate-100">
+
+      <div class="text-center mb-8">
+        <h3 class="text-lg font-medium text-slate-900">Iniciar Sesión</h3>
+        <p class="text-sm text-slate-500 mt-1">Utilice su cuenta corporativa de Microsoft 365</p>
+      </div>
+
+      <p-button label="Continuar con Microsoft" icon="pi pi-microsoft" styleClass="w-full" size="large"
+        (onClick)="loginWithMicrosoft()">
+      </p-button>
+
+      <div class="mt-6">
+        <div class="relative">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span class="px-2 bg-white text-slate-400">Protegido por Azure AD</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

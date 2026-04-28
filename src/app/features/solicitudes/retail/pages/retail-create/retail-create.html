@@ -1,0 +1,243 @@
+<div class="h-full w-full overflow-hidden flex flex-col lg:grid lg:grid-cols-[65%_35%] bg-slate-50 relative">
+
+  @if (isLoading() || isSubmitting()) {
+    <div class="absolute inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+      <p-progressSpinner styleClass="w-12 h-12" strokeWidth="4" />
+    </div>
+  }
+
+  <section class="flex flex-col h-full overflow-y-auto border-r border-slate-200">
+
+    <div class="p-6 flex flex-col gap-6 max-w-5xl mx-auto w-full">
+
+      <div class="flex items-center gap-3">
+        <p-button icon="pi pi-arrow-left" [rounded]="true" [text]="true" severity="secondary" routerLink="/pedidos/listar" />
+        <h2 class="text-2xl font-black text-slate-800 leading-none">
+          {{ modoEdicionId() ? 'Editar Entrega' : 'Solicitar Nueva Entrega' }}
+        </h2>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Búsqueda de Orden ERP</label>
+        <p-inputgroup class="w-full h-12">
+          <p-inputgroup-addon class="bg-slate-50 border-e-0">
+            <i class="pi pi-search text-slate-400"></i>
+          </p-inputgroup-addon>
+          <input pInputText type="text" [formControl]="ordenControl" (keyup.enter)="emitirBusqueda()" placeholder="Ej: CPQ-256321..." class="flex-1 !border-x-0 focus:!shadow-none font-medium" [disabled]="isLoading()" />
+          <p-button label="Buscar" severity="primary" (onClick)="emitirBusqueda()" [disabled]="isLoading() || ordenControl.invalid" styleClass="px-6 font-semibold border-s-0" />
+        </p-inputgroup>
+        @if (ordenControl.invalid && ordenControl.touched) {
+          <small class="text-red-500 font-medium flex items-center gap-1 mt-1">
+            <i class="pi pi-info-circle"></i> Ingrese un número válido (Mín. 3 caracteres)
+          </small>
+        }
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col overflow-hidden">
+
+        <div class="px-5 py-3 flex justify-between items-center bg-slate-50 border-b border-slate-200 shrink-0">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-shopping-cart text-primary-600 text-lg"></i>
+            <span class="text-[11px] font-black uppercase tracking-widest text-slate-600">Resumen</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+              Flete: <span class="text-primary-600 font-mono text-sm font-black">${{ totalTransporte() | number:'1.2-2' }}</span>
+            </div>
+            <span class="text-[10px] bg-primary-50 text-primary-700 px-2.5 py-1 rounded-full font-black">
+              {{ totalBodegas() }} ITEMS
+            </span>
+          </div>
+        </div>
+
+        <div class="hidden md:block">
+          <p-table [value]="itemsCarrito()" styleClass="p-datatable-sm" [scrollable]="true" scrollHeight="300px">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Nº Orden</th>
+                <th class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Cliente</th>
+                <th class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Org</th>
+                <th class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Tipo</th>
+                <th class="text-[10px] font-bold uppercase tracking-widest text-slate-500 text-right">Peso</th>
+                <th class="text-[10px] font-bold uppercase tracking-widest text-slate-500 text-center w-16">Acción</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-fila>
+              <tr>
+                <td class="font-bold text-primary-600 text-xs">{{ fila.numeroOrden }}</td>
+                <td class="text-xs font-semibold text-slate-800 truncate max-w-[150px]" [pTooltip]="fila.cliente">{{ fila.cliente }}</td>
+                <td class="text-xs text-slate-600">{{ fila.nombreBodega }}</td>
+                <td><span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-700 uppercase">{{ fila.tipoOperacion }}</span></td>
+                <td class="font-mono font-bold text-xs text-right">{{ fila.pesoTotalBodega | number:'1.2-2' }}</td>
+                <td class="text-center">
+                  <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" size="small" (onClick)="removerDelCarrito(fila.numeroOrden, fila.codigoBodega)" />
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="empty">
+              <tr>
+                <td colspan="6" class="text-center py-8">
+                  <i class="pi pi-inbox text-3xl text-slate-300 mb-2 block"></i>
+                  <p class="text-sm font-semibold text-slate-500">No hay órdenes en el carrito</p>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+
+        <div class="md:hidden flex flex-col gap-3 p-4 bg-slate-50">
+          @for (fila of itemsCarrito(); track $index) {
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col">
+              <div class="flex justify-between items-start border-b border-slate-100 pb-2 mb-2">
+                <div>
+                  <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block mb-0.5">Orden ID</span>
+                  <span class="font-bold text-primary-600">#{{ fila.cliente }}</span>
+                </div>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true" />
+              </div>
+              <div class="mb-3">
+                <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 block mb-0.5">Cliente</span>
+                <p class="font-semibold text-sm text-slate-800 leading-tight">{{ fila.cliente }}</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <div class="flex flex-col items-center text-center">
+                  <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-0.5">Org</span>
+                  <span class="text-[11px] text-slate-700 font-bold">{{ fila.cliente }}</span>
+                </div>
+                <div class="flex flex-col items-center text-center border-l border-slate-200">
+                  <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-0.5">Peso</span>
+                  <span class="font-mono font-bold text-[11px] text-primary-600">{{ 12 | number:'1.2-2' }}</span>
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <div class="text-center py-6 text-slate-500 text-sm font-medium">Carrito vacío</div>
+          }
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 relative min-h-[400px] flex flex-col gap-4">
+
+        @if (true) {
+          <div class="absolute inset-0 z-10 bg-slate-50/80 backdrop-blur-sm flex items-center justify-center rounded-xl">
+            <div class="bg-white p-5 rounded-2xl shadow-lg border border-slate-200 flex flex-col items-center text-center max-w-xs">
+              <i class="pi pi-map-marker text-3xl text-slate-300 mb-3"></i>
+              <p class="text-sm font-black text-slate-700 uppercase tracking-widest">Destino Bloqueado</p>
+              <p class="text-xs text-slate-500 mt-1">Agregue pedidos al carrito para habilitar el destino logístico.</p>
+            </div>
+          </div>
+        }
+
+        <div class="flex items-center gap-3">
+          <i class="pi pi-map-marker text-primary-600 text-xl"></i>
+          <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Punto de Entrega</h3>
+
+          <div class="ml-auto flex items-center gap-2 w-full max-w-sm">
+            <p-multi-select
+              [options]="ubicacionesGuardadas()"
+
+              optionLabel="direccion"
+              placeholder="Seleccione una ubicación guardada"
+              styleClass="w-full"
+              [disabled]="false">
+              <ng-template pTemplate="selectedItem" let-selectedOption>
+                <div class="flex items-center gap-2 truncate text-xs font-semibold">
+                  {{ selectedOption.direccion }}
+                </div>
+              </ng-template>
+              <ng-template let-ub pTemplate="item">
+                <div class="flex flex-col">
+                  <span class="font-bold text-xs">{{ ub.direccion }}</span>
+                  <span class="text-[10px] text-slate-500">{{ ub.canton }}, {{ ub.provincia }}</span>
+                </div>
+              </ng-template>
+            </p-multi-select>
+
+            @if (true) {
+              <p-button icon="pi pi-trash" severity="danger" [outlined]="true" pTooltip="Eliminar de libreta" />
+            }
+            <p-button icon="pi pi-plus" severity="primary" (onClick)="abrirModalUbicacion()" pTooltip="Crear nueva ubicación" [disabled]="false" />
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 relative min-h-[300px]">
+          @if (false) {
+            <google-map height="100%" width="100%" [center]="mapCenter()" [zoom]="zoom()" [options]="mapOptions">
+              @if (markerPosition(); as pos) { <map-advanced-marker [position]="mapCenter()"></map-advanced-marker> }
+            </google-map>
+          } @else {
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
+              <i class="pi pi-map text-4xl mb-2"></i>
+              <span class="text-sm font-bold">Destino no seleccionado</span>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <aside class="bg-white border-l border-slate-200 h-full flex flex-col">
+
+    <div class="p-6 pb-4 border-b border-slate-100 bg-slate-50/50">
+      <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+        <i class="pi pi-clipboard text-primary-600"></i> Coordinación Logística
+      </h3>
+    </div>
+
+    <form [formGroup]="contactForm" (ngSubmit)="procesarSolicitud()" class="flex flex-col flex-1 overflow-y-auto">
+      <div class="p-6 flex flex-col gap-6">
+
+        <div class="flex flex-col gap-2">
+          <label class="text-[10px] font-black uppercase tracking-widest text-slate-500">Persona que recibe</label>
+          <input pInputText formControlName="personaRecibe" placeholder="Ej: Santiago Torres" class="w-full text-sm font-semibold" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('personaRecibe')?.invalid && contactForm.get('personaRecibe')?.touched}" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-[10px] font-black uppercase tracking-widest text-slate-500">Celular</label>
+          <p-inputgroup>
+            <p-inputgroup-addon class="text-xs font-bold bg-slate-50">+593</p-inputgroup-addon>
+            <input pInputText type="tel" formControlName="celular" maxlength="10" placeholder="0987166285" class="text-sm font-semibold" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('celular')?.invalid && contactForm.get('celular')?.touched}" />
+          </p-inputgroup>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-[10px] font-black uppercase tracking-widest text-slate-500">Zona Logística</label>
+          <p-multi-select [options]="[]" formControlName="zona" optionLabel="label" optionValue="value" placeholder="Seleccionar..." styleClass="w-full" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('zona')?.invalid && contactForm.get('zona')?.touched}">
+          </p-multi-select>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-[10px] font-black uppercase tracking-widest text-slate-500">Observaciones (Opcional)</label>
+          <textarea pTextarea formControlName="observaciones" rows="3" placeholder="Notas para el conductor..." styleClass="w-full text-sm"></textarea>
+        </div>
+
+      </div>
+
+      <div class="mt-auto border-t border-slate-200 p-6 bg-slate-50">
+        <p-button
+          type="submit"
+          [label]="isSubmitting() ? 'Procesando...' : 'Enviar Solicitud'"
+          icon="pi pi-send"
+          iconPos="right"
+          severity="primary"
+          styleClass="w-full py-3 font-black uppercase tracking-widest text-xs"
+          [disabled]="false"
+        />
+
+        @if (true) {
+          <p class="text-[10px] text-center mt-3 text-red-500 uppercase tracking-widest font-bold flex items-center justify-center gap-1">
+            <i class="pi pi-exclamation-triangle"></i> Complete la información requerida
+          </p>
+        }
+      </div>
+    </form>
+  </aside>
+
+</div>
+
+@if (isModalOpen()) {
+  <app-modal-ubicacion [visible]="isModalOpen()" (onClose)="isModalOpen.set(false)"
+    (onGuardar)="confirmarNuevaUbicacion($event)"></app-modal-ubicacion>
+}
+

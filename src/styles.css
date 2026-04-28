@@ -1,3 +1,62 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+@import "primeicons/primeicons.css";
+
+/* Opcional: Color de fondo global para el Hub */
+ body {
+    background-color: #f8fafc;
+    margin: 0;
+}
+
+
+/* ========================================================== */
+/* ESTILOS DE COMPATIBILIDAD RETAIL (LISTAR PEDIDOS)        */
+/* ========================================================== */
+
+/* 1. Solución para el Ancho del Cuerpo de la Tabla */
+@media screen and (min-width: 768px) {
+  /* MD (md:) breakpoint en Tailwind */
+
+  /* Aplicamos el min-width de 70rem SÓLO si la pantalla es Desktop (>= 768px) */
+  .responsive-table .p-datatable-table {
+    min-width: 70rem !important;
+  }
+}
+
+/* 2. Solución para el Paginador Compacto en Móvil */
+@media screen and (max-width: 767px) {
+  /* SÓLO en Móvil (< 768px) */
+
+  .custom-paginator .p-paginator {
+    justify-content: center !important; /* Centramos todo el paginador */
+    gap: 0.25rem !important; /* Espaciado muy estrecho */
+    padding: 0.5rem !important;
+  }
+
+  /* Ocultamos elementos innecesarios en móvil que ocupan mucho ancho */
+  .custom-paginator .p-paginator .p-paginator-pages,   /* Enlaces de páginas numéricas */
+  .custom-paginator .p-paginator .p-paginator-first,   /* Botón "Primera" */
+  .custom-paginator .p-paginator .p-paginator-last {    /* Botón "Última" */
+    display: none !important;
+  }
+
+  /* Reajustamos el reporte de página (text-slate-500) para que flote bien */
+  .custom-paginator .p-paginator .p-paginator-current {
+    order: 1 !important; /* Lo ponemos primero */
+    font-size: 0.75rem !important;
+    margin: 0 !important;
+    color: #64748b !important; /* text-slate-500 */
+    text-align: center !important;
+  }
+
+  /* Estilizamos botones Prev y Next para que sean redondos y toquen bien */
+  .custom-paginator .p-paginator .p-paginator-prev,
+  .custom-paginator .p-paginator .p-paginator-next {
+    min-width: 2.25rem !important; /* h-9 */
+    height: 2.25rem !important;
+    border-radius: 9999px !important; /* rounded-full */
+  }
+}
+
